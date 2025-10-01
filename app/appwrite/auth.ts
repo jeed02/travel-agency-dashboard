@@ -35,7 +35,7 @@ export const storeUserData = async () => {
                 email: user.email,
                 name: user.name,
                 imageUrl: profilePicture,
-                joinedAt: new Date().toISOString(),
+                $createdAt: new Date().toISOString(),
             }
         );
 
@@ -91,7 +91,7 @@ export const getUser = async () => {
             appwriteConfig.userCollectionId,
             [
                 Query.equal("accountId", user.$id),
-                Query.select(["name", "email", "imageUrl", "joinedAt", "accountId"]),
+                Query.select(["name", "email", "imageUrl", "accountId"]),
             ]
         );
 
@@ -101,3 +101,17 @@ export const getUser = async () => {
         return null;
     }
 };
+
+export const getAllUsers = async (limit: number, offset: number) => {
+    try{
+        const {documents: users, total} = await database.listDocuments(appwriteConfig.databaseId, appwriteConfig.userCollectionId, [Query.limit(limit), Query.offset(offset)]);
+
+        if (total === 0) return {users: [], total};
+
+        return {users, total};
+
+    } catch (e) {
+        console.log('Error fetching all users');
+        return {users: [], total: 0};
+    }
+}
